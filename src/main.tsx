@@ -47,13 +47,16 @@ function Help({ guide, zh }: { guide: boolean, zh: boolean }) {
 }
 
 function App() {
-  const [zh, setZh] = useState(false)
+  const [zh, setZh] = useState(true)
   const [chart, setChart] = useState<Chart>()
   const [guide, setGuide] = useState(true)
   const [menu, setMenu] = useState('')
   const modal = useRef<HTMLDialogElement>(null)
   const titles = zh ? ['排盘', '八字入门', '常见问题'] : ['Calculator', 'BaZi Guide', 'FAQ']
-  useEffect(() => { document.documentElement.lang = zh ? 'zh-CN' : 'en' }, [zh])
+  useEffect(() => {
+    document.documentElement.lang = zh ? 'zh-CN' : 'en'
+    document.title = zh ? 'BaZi Atlas · 八字排盘' : 'BaZi Atlas · Four Pillars Calculator'
+  }, [zh])
   function show(next?: Chart) {
     setChart(next)
     setMenu('')
