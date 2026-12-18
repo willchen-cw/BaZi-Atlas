@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowRight, CalendarDays, ChevronDown, Clock3, LockKeyhole, Mars, SlidersHorizontal, Venus } from 'lucide-react'
+import { ArrowRight, CalendarDays, ChevronDown, CircleHelp, Clock3, LockKeyhole, Mars, SlidersHorizontal, Venus } from 'lucide-react'
 import { calculate, possibleTimes, type Birth, type Chart, type City, type Method } from './engine'
 import { CitySearch } from './cities'
 
@@ -11,9 +11,10 @@ export const methods = {
 interface Props {
   zh: boolean
   onResult: (chart: Chart) => void
+  onOpenFaq: () => void
 }
 
-export function BirthForm({ zh, onResult }: Props) {
+export function BirthForm({ zh, onResult, onOpenFaq }: Props) {
   const [date, setDate] = useState('')
   const [time, setTime] = useState('')
   const [unknown, setUnknown] = useState(false)
@@ -90,9 +91,17 @@ export function BirthForm({ zh, onResult }: Props) {
         </div>
       </fieldset>
       <div className="advanced">
-        <button type="button" aria-expanded={advanced} onClick={() => setAdvanced(!advanced)}>
-          <SlidersHorizontal />{zh ? '高级设置' : 'Advanced settings'}<ChevronDown />
-        </button>
+        <div className="advanced-heading">
+          <button type="button" aria-expanded={advanced} onClick={() => setAdvanced(!advanced)}>
+            <SlidersHorizontal />{zh ? '高级设置' : 'Advanced settings'}<ChevronDown />
+          </button>
+          <button className="help-trigger" type="button" aria-label={zh ? '查看常见问题中的三种排盘时间说明' : 'Read the FAQ about the three time modes'}
+            aria-haspopup="dialog" aria-describedby="mode-tip"
+            onClick={onOpenFaq}><CircleHelp /></button>
+          <span id="mode-tip" role="tooltip">{zh
+            ? '请填写出生地的当地时间。点击查看常见问题，了解真太阳时、当地钟表时间和北京时间的换算方式及示例。'
+            : 'Enter local birth time. Open the FAQ for examples comparing true solar time, local clock time and Beijing time.'}</span>
+        </div>
         {advanced && <div className="two">
           <label>{zh ? '排盘时间' : 'Time basis'}
             <select value={method} onChange={e => setMethod(e.target.value as Method)}>
