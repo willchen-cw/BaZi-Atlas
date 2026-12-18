@@ -32,14 +32,15 @@ interface Props {
 export function CitySearch({ zh, value, onChange }: Props) {
   const [places, setPlaces] = useState<Awaited<ReturnType<typeof loadPlaces>>>()
   const [error, setError] = useState(false)
+  const [loading, setLoading] = useState(false)
   const [text, setText] = useState('')
   const [open, setOpen] = useState(false)
   const [index, setIndex] = useState(0)
-  function load() {
-    setError(false)
-    loadPlaces().then(setPlaces).catch(() => setError(true))
-  }
-  useEffect(load, [])
+  useEffect(() => {
+    if (!open || places || loading || error) return
+    setLoading(true)
+    loadPlaces().then(setPlaces).catch(() => setError(true)).finally(() => setLoading(false))
+  }, [open, places, loading, error])
   const options = useMemo(() => {
     const query = normalize(text)
     if (!places || !open) return []
@@ -98,7 +99,7 @@ export function CitySearch({ zh, value, onChange }: Props) {
         onMouseMove={() => setIndex(i)} onClick={() => pick(c)}>
         <MapPin />{cityName(c, zh)}
       </button>)}
-      {error ? <button type="button" onClick={load}>{zh ? '城市加载失败，点击重试' : 'City list unavailable. Retry'}</button>
+      {error ? <button type="button" onClick={() => setError(false)}>{zh ? '城市加载失败，点击重试' : 'City list unavailable. Retry'}</button>
         : !options.length && <p>{places ? zh ? '未找到城市，请试试附近的大城市。' : 'No matches. Try a nearby city.'
           : zh ? '加载城市中…' : 'Loading cities…'}</p>}
     </div>}
